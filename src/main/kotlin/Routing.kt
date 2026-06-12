@@ -1,5 +1,6 @@
 import io.ktor.http.*
 import io.ktor.server.application.*
+import io.ktor.server.request.* // Importación clave para poder recibir datos (POST)
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 
@@ -45,6 +46,22 @@ fun Application.configureRouting() {
                 val id = call.parameters["id"]
                 val historial = mantenimientosDb.filter { it.vehiculoId == id }
                 call.respond(historial)
+            }
+
+            // --- NUEVO: Pantalla 4 - Recibir y guardar un nuevo servicio ---
+            post("/mantenimientos") {
+                try {
+                    // Recibe el JSON de la app y lo convierte en un objeto Mantenimiento
+                    val nuevo = call.receive<Mantenimiento>()
+
+                    // Lo guarda en nuestra lista (memoria)
+                    mantenimientosDb.add(nuevo)
+
+                    // Le avisa a la app que se guardó exitosamente (Código 201 Created)
+                    call.respond(HttpStatusCode.Created, nuevo)
+                } catch (e: Exception) {
+                    call.respond(HttpStatusCode.BadRequest, "Error en el formato de datos")
+                }
             }
         }
     }
